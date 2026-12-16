@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://images.unsplash.com"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="site-loader" id="siteLoader" role="status" aria-label="Loading HOMEX website"><div class="loader-brand"><span class="loader-mark">H</span><span class="loader-name">HOMEX<small>BUILDERS CORPORATION</small></span></div><p class="loader-tagline">A place to call your own.</p><div class="loader-track"><span></span></div><span class="loader-caption">PREPARING YOUR EXPERIENCE</span></div>
+
 <header class="site-header"><a class="brand" href="#"><span class="brand-mark">H</span><span>HOMEX <small>BUILDERS CORPORATION</small></span></a>
 <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
 <nav id="mainNav"><a href="#properties">Properties</a><a href="#why-us">Why HOMEX</a><a href="#about">About</a><a href="#testimonials">Testimonials</a><a href="#contact">Contact</a><a class="nav-cta" href="#inquiry">Inquire now</a></nav></header>
@@ -27,5 +29,6 @@
 <div class="mobile-bar"><a href="tel:+630000000000">Call</a><a href="#" id="mobileMessenger">Messenger</a><a href="#inquiry">Inquire</a></div>
 <a class="messenger-float" id="messengerFloat" href="#" aria-label="Message us on Facebook">M</a>
 <div class="modal" id="propertyModal" aria-hidden="true"><div class="modal-backdrop" data-close></div><article class="modal-card"><button class="modal-close" data-close aria-label="Close">×</button><div id="modalContent"></div></article></div>
+<script>(()=>{const loader=document.getElementById("siteLoader");const started=performance.now();const finish=()=>{const wait=Math.max(0,1250-(performance.now()-started));window.setTimeout(()=>{loader.classList.add("loader-hidden");document.body.classList.add("site-ready");window.setTimeout(()=>loader.remove(),850);},wait);};if(document.readyState==="complete")finish();else window.addEventListener("load",finish,{once:true});})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="listings.js"></script><script src="app.js"></script>
 </body></html>
