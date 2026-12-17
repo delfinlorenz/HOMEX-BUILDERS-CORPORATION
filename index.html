@@ -30,5 +30,5 @@
 <a class="messenger-float" id="messengerFloat" href="#" aria-label="Message us on Facebook">M</a>
 <div class="modal" id="propertyModal" aria-hidden="true"><div class="modal-backdrop" data-close></div><article class="modal-card"><button class="modal-close" data-close aria-label="Close">×</button><div id="modalContent"></div></article></div>
 <script>(()=>{const loader=document.getElementById("siteLoader");const started=performance.now();const finish=()=>{const wait=Math.max(0,1250-(performance.now()-started));window.setTimeout(()=>{loader.classList.add("loader-hidden");document.body.classList.add("site-ready");window.setTimeout(()=>loader.remove(),850);},wait);};if(document.readyState==="complete")finish();else window.addEventListener("load",finish,{once:true});})();</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="listings.js"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="listings.js"></script><script src="app.js"></script>
 </body></html>

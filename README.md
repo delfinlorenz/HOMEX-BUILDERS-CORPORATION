@@ -1,37 +1,58 @@
-# HOMEX BUILDERS CORPORATION — House & Lot Real Estate Website
+# HOMEX BUILDERS CORPORATION — Website + Admin Portal
 
-A responsive HTML/CSS/JavaScript starter with a Supabase-backed property catalogue, inquiry capture, and protected admin dashboard.
+Responsive static HTML/CSS/Vanilla JavaScript website backed by one shared Supabase project. The public website remains at `index.html`; the separate administrator portal is `admin.html`.
 
-## Run locally
-Open `index.html` in a local development server (for example VS Code Live Server). The public site works in demo mode without Supabase; demo inquiries are saved only in that browser's localStorage and are **not** sent to an administrator.
+## Project files
 
-## Connect Supabase
-1. Create a Supabase project.
-2. In SQL Editor, run `supabase/schema.sql`.
-3. Then run `supabase/import-listings.sql` to import the 50 listings extracted from your HLP spreadsheet (including all 366 floor-area/payment options).
-4. In `app.js` and `admin.js`, set `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the project URL and public anon key. Never use a service-role key in browser code.
-5. Enable Email provider in Authentication.
-6. Create an admin account in Authentication > Users.
-7. Copy that user's UUID and run the final `insert into public.admin_users...` statement in the SQL file.
-8. Sign in at `admin.html`.
+- `index.html`, `styles.css`, `app.js`, `listings.js` — public HOMEX website and property inquiry form.
+- `admin.html`, `admin.css`, `admin.js` — separate administrator login and CRM-style portal.
+- `supabase-config.js` — shared Supabase URL and public anon/publishable key used by both systems.
+- `supabase/schema.sql` — base tables and row-level security policies.
+- `supabase/import-listings.sql` — supplied HOMEX listing import (50 property/project records and floor-area/payment alternatives).
+- `supabase/admin-portal-migration.sql` — Realtime publication, indexes, and optional property image Storage bucket/policies.
+
+## Supabase setup
+
+1. Open your existing Supabase project. Do not create a second project or database.
+2. If the existing database is not yet initialized, run `supabase/schema.sql` once. Do not rerun the property import if those listings are already present, or you may create duplicate rows depending on your existing import process.
+3. Run `supabase/admin-portal-migration.sql` in the SQL Editor. It enables Realtime for `inquiries` and `properties`, adds query indexes, and configures the `property-photos` bucket for public display with admin-only uploads/updates/deletes.
+4. Open `supabase-config.js` and set:
+   - `url`: your Supabase project URL.
+   - `anonKey`: your Supabase anon/publishable key.
+   Only the public anon/publishable key belongs here. Never use the service-role key.
+5. In Supabase Authentication, enable Email sign-in and create an administrator account.
+6. Copy the new Auth user's UUID. In SQL Editor run (replace the placeholder):
+
+   ```sql
+   insert into public.admin_users (user_id)
+   values ('YOUR-AUTH-USER-UUID');
+   ```
+
+7. Open `/admin.html` and sign in using that account. Authenticated users not present in `admin_users` are signed out and denied access.
+8. Confirm the `inquiries` table is included in the `supabase_realtime` publication (the migration checks/adds it). Test a public inquiry in another browser and confirm it appears in the admin inbox.
+
+## Admin portal features
+
+- Dedicated authenticated admin entry at `admin.html`.
+- Dashboard counts derived from live `properties` and `inquiries` records.
+- CRM-style inquiry inbox with search, status/date filters, message detail, mailto, call, SMS, copy contact actions, and status updates (`New`, `Contacted`, `Follow-up`, `Closed`).
+- Supabase Realtime listeners for new/changed inquiries and property changes, with toast notifications for new inquiries.
+- Property create/edit/delete and status updates; existing `floor_area_options` are preserved when editing. Image upload uses the `property-photos` Storage bucket configured by the migration.
+- Client directory, analytics, inquiry trend charts, status/property breakdowns, and CSV export.
+- Responsive sidebar, tablet and mobile layouts.
+
+## Security and production notes
+
+- `admin_users` is the authorization allow-list. Create/remove admin membership only through trusted Supabase dashboard/SQL access.
+- Keep RLS enabled. Public visitors can read property listings and insert inquiries; they must not be granted inquiry SELECT access. Admin inquiry reads/updates and property management rely on the admin membership check in RLS.
+- The browser uses only the Supabase anon/publishable key. Never expose a service-role key, Resend key, or other secret in frontend code.
+- Email reply currently opens the administrator's default email application using `mailto:`. Automated email sending/notifications are not configured; implement those through a Supabase Edge Function and a provider secret stored as an Edge Function secret.
+- Review contact details, public listing data, pricing/availability, privacy notice, spam protection, and storage policies before production launch.
 
 ## Deploy to Vercel
-Import this folder/repository into Vercel. It is a static site; `index.html` is the root entry point. Add your own domain and update the contact information and Messenger URL in `app.js` / `index.html`.
 
-## Before publishing
-- Replace HOMEX BUILDERS CORPORATION branding, sample properties, sample testimonial, phone, email, address, hours, Messenger link, and map embed with verified business information.
-- Replace demo images with property photos you own or are licensed to use.
-- Set up email notifications through a Supabase Edge Function + trusted email provider (for example Resend). Do not put email-provider secrets in frontend code.
-- Configure Supabase Storage for multi-photo galleries and add a gallery table if needed.
-- Add CAPTCHA/Turnstile or equivalent server-side anti-spam verification, rate limiting, consent/privacy policy, and production monitoring.
-- Review RLS policies and test with anon and admin accounts before launch.
-
-## Current implementation notes
-- Public listing search, location/type/bedroom/price/status filters, detail modal, inquiry validation, and mobile navigation are implemented.
-- Inquiry submissions go to Supabase when configured; otherwise they are stored locally as a clearly labelled demo.
-- Admin authentication, property CRUD, inquiry status updates, search, and CSV export require Supabase configuration.
-- The inquiry email notification, multiple uploaded image gallery, map embed, floor plans, and real testimonials need business/provider details and production configuration; they are not represented as already working.
-
+Deploy the `houseandlot` folder as a static site. The public site is `/` and the admin portal is `/admin.html`. Keep `supabase-config.js` configured with the public project URL and anon/publishable key. No server-side service-role key is required by these static pages.
 
 ## Imported HLP listings
-The workbook includes 50 lot/project listings and 366 standard-finish floor-area/payment alternatives. The site displays a starting TCP per listing, marks the 18 yellow-shaded HOMEX EXCLUSIVE entries, marks the SOLD-stamped listing as Sold, and shows a full comparison table in the property detail view. 21 images were embedded in the workbook; 20 are property/site photos and one is a SOLD stamp. The site includes the 20 usable source photos, reuses photos within their matching project/section, and uses clearly labelled illustrative imagery for listings without an embedded photo. The workbook's 8.5% interest-rate disclaimer is shown in the property detail view. Confirm availability and pricing with Homex before publishing.
+
+The supplied listing data includes 50 project/lot listings and 366 standard-finish floor-area/payment alternatives. Preserve `floor_area_options` when editing existing records. Confirm all listing prices and availability with HOMEX before publishing.

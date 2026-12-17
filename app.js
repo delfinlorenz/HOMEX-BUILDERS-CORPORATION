@@ -1,6 +1,5 @@
-// Configure these values after creating your Supabase project.
-const SUPABASE_URL = ""; // https://YOUR-PROJECT.supabase.co
-const SUPABASE_ANON_KEY = ""; // public anon key only; never put service_role key in browser code
+const SUPABASE_URL = window.HOMEX_SUPABASE_CONFIG?.url || "";
+const SUPABASE_ANON_KEY = window.HOMEX_SUPABASE_CONFIG?.anonKey || "";
 const FACEBOOK_MESSENGER_URL = "https://m.me/YOUR_PAGE_USERNAME";
 const PHONE_NUMBER = "+630000000000";
 const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
