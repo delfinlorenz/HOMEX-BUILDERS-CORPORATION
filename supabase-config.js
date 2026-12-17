@@ -1,5 +1,4 @@
-/* Shared public Supabase configuration. Use the project's anon/publishable key only. */
 window.HOMEX_SUPABASE_CONFIG = {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR-SUPABASE-ANON-KEY"
+  url: "https://jwbctynycypreyfqykof.supabase.co",
+  anonKey: "sb_publishable_wMIUo_VT2F1mbaA3KIVfjQ_tRE3E1HJ"
 };
