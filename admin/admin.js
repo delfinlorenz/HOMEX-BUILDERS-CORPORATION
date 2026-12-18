@@ -324,6 +324,7 @@
     if (!$("propertiesTable")) return;
     const q = $("propertySearch").value.toLowerCase(),
       st = $("propertyStatusFilter").value;
+    // Filtering preserves the existing database order; status changes never sort/rearrange rows.
     const rows = properties.filter(
       (p) =>
         (!q || [p.name, p.location, p.section, p.type, p.status, p.description, p.notes]
