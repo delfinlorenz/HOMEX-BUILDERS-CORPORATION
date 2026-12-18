@@ -30,21 +30,13 @@ async function loadProperties() {
     const { data, error } = await supabaseClient
       .from("properties")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true });
     if (!error && data)
-      properties = data
-        .map((p, originalIndex) => ({
-          ...p,
-          variants: p.variants || p.floor_area_options || [],
-          __originalIndex: originalIndex,
-        }))
-        // Keep listings in their original creation order. Changing Available,
-        // Reserved, or Sold status must never move a property to another position.
-        .sort((a, b) => {
-          const dateDiff = new Date(b.created_at || 0) - new Date(a.created_at || 0);
-          return dateDiff || a.__originalIndex - b.__originalIndex;
-        })
-        .map(({ __originalIndex, ...p }) => p);
+      properties = data.map((p) => ({
+        ...p,
+        variants: p.variants || p.floor_area_options || [],
+      }));
     else if (error)
       console.error("Could not load HOMEX properties from Supabase:", error);
   }

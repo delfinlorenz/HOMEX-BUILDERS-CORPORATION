@@ -137,7 +137,8 @@
         db
           .from("properties")
           .select("*")
-          .order("created_at", { ascending: false }),
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true }),
         db
           .from("inquiries")
           .select("*,properties(name,location)")
@@ -416,6 +417,10 @@
       const d = Object.fromEntries(fd.entries());
       const id = d.id;
       delete d.id;
+      // Preserve the property's original creation timestamp on edits.
+      // The public and admin lists use created_at as their stable display order.
+      const existingProperty = id ? properties.find((item) => String(item.id) === String(id)) : null;
+      if (existingProperty?.created_at) d.created_at = existingProperty.created_at;
       d.homex_exclusive = form.elements.homex_exclusive.checked;
       ["price", "beds", "baths", "floor_area", "lot_area"].forEach(
         (k) => (d[k] = Number(d[k] || 0)),
