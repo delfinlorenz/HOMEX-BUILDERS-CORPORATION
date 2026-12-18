@@ -171,7 +171,8 @@
     const newCount = inquiries.filter(
       (i) => (i.status || "New") === "New",
     ).length;
-    $("statTotalProperties").textContent = properties.length;
+    // Match Total Properties to available inventory, excluding Reserved and Sold.
+    $("statTotalProperties").textContent = count("Available");
     $("statAvailable").textContent = count("Available");
     $("statReserved").textContent = count("Reserved");
     $("statSold").textContent = count("Sold");
