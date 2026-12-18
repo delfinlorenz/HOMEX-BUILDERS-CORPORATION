@@ -339,6 +339,36 @@
           .join("")
       : '<tr><td colspan="6" class="empty-cell">No properties found.</td></tr>';
   }
+  const variantFields = [
+    ["floor_area", "Floor area (m²)"],
+    ["tcp", "TCP"],
+    ["downpayment", "DP"],
+    ["balance", "Balance"],
+    ["monthly_5yr", "5 yrs/mo"],
+    ["monthly_10yr", "10 yrs/mo"],
+    ["monthly_15yr", "15 yrs/mo"],
+    ["monthly_20yr", "20 yrs/mo"],
+  ];
+  function renderVariantRows(variants = []) {
+    const body = $("variantRows");
+    if (!body) return;
+    if (!variants.length) {
+      body.innerHTML = '<tr><td colspan="9" class="empty-cell">No floor-area options yet. Click “Add option”.</td></tr>';
+      return;
+    }
+    body.innerHTML = variants.map((v, index) =>
+      `<tr>${variantFields.map(([key, label]) => `<td><label class="sr-only">${label}</label><input type="number" min="0" step="0.01" data-variant-field="${key}" value="${esc(v[key] ?? "")}" placeholder="0.00" aria-label="${label}"></td>`).join("")}<td><button type="button" class="btn btn-remove-row" data-remove-variant="${index}" aria-label="Remove option">Remove</button></td></tr>`
+    ).join("");
+  }
+  function readVariantRows() {
+    return [...$("variantRows").querySelectorAll("tr")].filter(row => row.querySelector("[data-variant-field]")).map(row => {
+      const item = {};
+      row.querySelectorAll("[data-variant-field]").forEach(input => {
+        item[input.dataset.variantField] = Number(input.value || 0);
+      });
+      return item;
+    }).filter(v => v.floor_area > 0);
+  }
   function openProperty(p) {
     const form = $("propertyForm");
     form.reset();
@@ -363,9 +393,9 @@
         form.elements[k].value =
           p?.[k] ??
           (k === "type" ? "House & Lot" : k === "status" ? "Available" : "");
-    form.elements.floor_area_options.value = JSON.stringify(
-      p?.floor_area_options || [],
-    );
+    const variants = p?.floor_area_options || p?.variants || [];
+    form.elements.floor_area_options.value = JSON.stringify(variants);
+    renderVariantRows(variants);
     if (form.elements.homex_exclusive)
       form.elements.homex_exclusive.checked = Boolean(p?.homex_exclusive);
     $("propertyModalTitle").textContent = p ? "Edit property" : "Add property";
@@ -389,13 +419,20 @@
       ["price", "beds", "baths", "floor_area", "lot_area"].forEach(
         (k) => (d[k] = Number(d[k] || 0)),
       );
-      try {
-        d.floor_area_options = JSON.parse(d.floor_area_options || "[]");
-        if (!Array.isArray(d.floor_area_options)) throw new Error("Expected an array");
-      } catch {
-        toast("Floor-area options are invalid. Please reopen and save the property again.", "error");
+      d.floor_area_options = readVariantRows();
+      if (!d.floor_area_options.length) {
+        toast("Add at least one floor-area option before saving.", "error");
         return;
       }
+      for (const [index, option] of d.floor_area_options.entries()) {
+        if (option.tcp <= 0) {
+          toast(`Option ${index + 1}: enter a TCP greater than zero.`, "error");
+          return;
+        }
+      }
+      // Keep the public listing's starting price and floor-area summary in sync.
+      d.price = Math.min(...d.floor_area_options.map(option => option.tcp));
+      d.floor_area = d.floor_area_options[0].floor_area;
       const file = $("propertyImageFile").files[0];
       if (file) {
         if (!file.type.startsWith("image/")) {
@@ -655,13 +692,19 @@
   $("exportCsv").addEventListener("click", exportCSV);
   $("addPropertyBtn").addEventListener("click", () => openProperty(null));
   $("propertyForm").addEventListener("submit", saveProperty);
+  $("addVariantRow").addEventListener("click", () => {
+    const rows = readVariantRows();
+    rows.push({ floor_area: 0, tcp: 0, downpayment: 0, balance: 0, monthly_5yr: 0, monthly_10yr: 0, monthly_15yr: 0, monthly_20yr: 0 });
+    renderVariantRows(rows);
+  });
   document.addEventListener("click", async (e) => {
     const select = e.target.closest("[data-select-inquiry]"),
       open = e.target.closest("[data-open-inquiry]"),
       edit = e.target.closest("[data-edit-property]"),
       del = e.target.closest("[data-delete-property]"),
       copy = e.target.closest("[data-copy]"),
-      quick = e.target.closest("[data-quick-status]");
+      quick = e.target.closest("[data-quick-status]"),
+      removeVariant = e.target.closest("[data-remove-variant]");
     if (select || open) {
       const id =
         (select || open).dataset.selectInquiry ||
@@ -674,6 +717,11 @@
       if (p) openProperty(p);
     }
     if (del) deleteProperty(del.dataset.deleteProperty);
+    if (removeVariant) {
+      const rows = readVariantRows();
+      rows.splice(Number(removeVariant.dataset.removeVariant), 1);
+      renderVariantRows(rows);
+    }
     if (copy) {
       try {
         await navigator.clipboard.writeText(copy.dataset.copy || "");

@@ -30,11 +30,13 @@ async function loadProperties() {
       .from("properties")
       .select("*")
       .order("created_at", { ascending: false });
-    if (!error && data && data.length)
+    if (!error && data)
       properties = data.map((p) => ({
         ...p,
         variants: p.variants || p.floor_area_options || [],
       }));
+    else if (error)
+      console.error("Could not load HOMEX properties from Supabase:", error);
   }
   populateLocations();
   renderProperties();
@@ -55,6 +57,9 @@ function populateLocations() {
     });
   });
   const sel = $("inquiryProperty");
+  if (sel) {
+    [...sel.options].slice(1).forEach((option) => option.remove());
+  }
   properties.forEach((p) => {
     const o = document.createElement("option");
     o.value = p.id;
