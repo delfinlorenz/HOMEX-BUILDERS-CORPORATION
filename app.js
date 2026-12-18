@@ -14,7 +14,8 @@ const supabaseClient =
 const demoProperties = window.HLP_LISTINGS || [];
 let properties = [...demoProperties];
 const $ = (id) => document.getElementById(id);
-const money = (n) => "₱" + Number(n).toLocaleString("en-PH");
+const money = (n) => n === null || n === undefined || n === "" || !Number.isFinite(Number(n)) ? "—" : "₱" + Number(n).toLocaleString("en-PH");
+const numberOrDash = (n, suffix = "") => n === null || n === undefined || n === "" || !Number.isFinite(Number(n)) ? "—" : Number(n).toLocaleString("en-PH") + suffix;
 function escapeHTML(s = "") {
   return String(s).replace(
     /[&<>"']/g,
@@ -100,7 +101,7 @@ function showDetails(id) {
   const variantRows = variants
     .map(
       (v) =>
-        `<tr><td>${v.floor_area} m²</td><td>${money(v.tcp)}</td><td>${money(v.downpayment)}</td><td>${money(v.balance)}</td><td>${money(v.monthly_5yr)}</td><td>${money(v.monthly_10yr)}</td><td>${money(v.monthly_15yr)}</td><td>${money(v.monthly_20yr)}</td></tr>`,
+        `<tr><td>${numberOrDash(v.floor_area, " m²")}</td><td>${money(v.tcp)}</td><td>${money(v.downpayment)}</td><td>${money(v.balance)}</td><td>${money(v.monthly_5yr)}</td><td>${money(v.monthly_10yr)}</td><td>${money(v.monthly_15yr)}</td><td>${money(v.monthly_20yr)}</td></tr>`,
     )
     .join("");
   $("modalContent").innerHTML =

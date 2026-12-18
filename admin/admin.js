@@ -364,10 +364,10 @@
     return [...$("variantRows").querySelectorAll("tr")].filter(row => row.querySelector("[data-variant-field]")).map(row => {
       const item = {};
       row.querySelectorAll("[data-variant-field]").forEach(input => {
-        item[input.dataset.variantField] = Number(input.value || 0);
+        item[input.dataset.variantField] = input.value.trim() === "" ? null : Number(input.value);
       });
       return item;
-    }).filter(v => v.floor_area > 0);
+    }).filter(v => Object.values(v).some(value => value !== null));
   }
   function openProperty(p) {
     const form = $("propertyForm");
@@ -420,19 +420,14 @@
         (k) => (d[k] = Number(d[k] || 0)),
       );
       d.floor_area_options = readVariantRows();
-      if (!d.floor_area_options.length) {
-        toast("Add at least one floor-area option before saving.", "error");
-        return;
+      // Payment-option rows and their individual amounts are optional.
+      // Only replace the property's main price/floor area when usable values exist.
+      const pricedOptions = d.floor_area_options.filter(option => Number(option.tcp) > 0);
+      if (pricedOptions.length) {
+        d.price = Math.min(...pricedOptions.map(option => Number(option.tcp)));
       }
-      for (const [index, option] of d.floor_area_options.entries()) {
-        if (option.tcp <= 0) {
-          toast(`Option ${index + 1}: enter a TCP greater than zero.`, "error");
-          return;
-        }
-      }
-      // Keep the public listing's starting price and floor-area summary in sync.
-      d.price = Math.min(...d.floor_area_options.map(option => option.tcp));
-      d.floor_area = d.floor_area_options[0].floor_area;
+      const sizedOption = d.floor_area_options.find(option => Number(option.floor_area) > 0);
+      if (sizedOption) d.floor_area = Number(sizedOption.floor_area);
       const file = $("propertyImageFile").files[0];
       if (file) {
         if (!file.type.startsWith("image/")) {
