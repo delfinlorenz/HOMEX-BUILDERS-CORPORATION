@@ -357,7 +357,7 @@
       return;
     }
     body.innerHTML = variants.map((v, index) =>
-      `<tr>${variantFields.map(([key, label]) => `<td><label class="sr-only">${label}</label><input type="number" min="0" step="0.01" data-variant-field="${key}" value="${esc(v[key] ?? "")}" placeholder="0.00" aria-label="${label}"></td>`).join("")}<td><button type="button" class="btn btn-remove-row" data-remove-variant="${index}" aria-label="Remove option">Remove</button></td></tr>`
+      `<tr>${variantFields.map(([key, label]) => `<td><label class="sr-only">${label}</label><input type="number" min="0" step="any" data-variant-field="${key}" value="${esc(v[key] ?? "")}" placeholder="0.00" aria-label="${label}"></td>`).join("")}<td><button type="button" class="btn btn-remove-row" data-remove-variant="${index}" aria-label="Remove option">Remove</button></td></tr>`
     ).join("");
   }
   function readVariantRows() {
